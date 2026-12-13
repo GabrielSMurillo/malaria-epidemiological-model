@@ -1,106 +1,103 @@
-# Modelo Matemático para la Epidemiología de la Malaria en Zonas de Bajamar - Colombia
+# Malaria Epidemiological Metapopulation Model (Colombian Pacific)
 
-Este repositorio presenta el desarrollo e implementación de un modelo matemático tipo Ross-Macdonald con enfoque metapoblacional para estudiar la transmisión de malaria en zonas rurales y urbanas del Pacífico colombiano, particularmente afectadas por la minería ilegal.
+![Python](https://img.shields.io/badge/Python-3.9+-blue.svg)
+![SciPy](https://img.shields.io/badge/SciPy-ODE%20Simulation-0054A6.svg)
 
----
-
-## 🌍 Contexto
-
-La malaria es una enfermedad infecciosa de alta carga epidemiológica en Colombia, especialmente en zonas tropicales como el Chocó. El aumento de la minería ilegal ha generado condiciones propicias para la proliferación del vector (mosquito Anopheles), lo cual ha incidido en el incremento de casos. Este proyecto busca modelar cuantitativamente estas interacciones.
+A two-patch **Ross-Macdonald** compartmental ordinary differential equation (ODE) model implemented in **Python** (`NumPy`, `SciPy`, `Matplotlib`) to study malaria transmission dynamics between urban centers and illegal-mining rural (`Bajamar`) communities in the Colombian Pacific (Chocó) under human migration flows.
 
 ---
 
-## 🧬 Objetivo del Proyecto
+## Context & Objective
 
-Modelar la influencia de las migraciones entre zonas urbanas y zonas de minería ilegal (rurales) en la propagación de la malaria, usando una estructura compartimentada con interacción mosquito-humano, mediante simulaciones en Python.
+Malaria remains a high-burden vector-borne disease in tropical regions of Colombia, particularly along the Pacific coast. Illegal gold mining creates standing-water breeding habitats for *Anopheles* mosquitoes while driving bidirectional human movement between urban centers and mining camps.
 
----
-
-## 🔄 Enfoque Metodológico
-
-Se implementa un modelo Ross-Macdonald extendido en dos parches:
-
-* **Parche urbano** (zona con baja exposición)
-* **Parche rural** (zona minera con alta exposición)
-
-Incluye:
-
-* Estados para humanos: Susceptibles (S), Expuestos (E), Infectados (I)
-* Estados para mosquitos: Susceptibles (Sm), Infectados (Im)
-* Interacción entre poblaciones y tasas migratorias τ (urbano ➔ rural) y η (rural ➔ urbano)
-
-Las ecuaciones diferenciales están descritas completamente en el código y el documento PDF anexo.
+This project models how asymmetric migration rates between both patches affect infection prevalence in humans and mosquito vectors over a 650-day simulation horizon.
 
 ---
 
-## 📈 Resultados Clave
+## Mathematical & Methodological Framework
 
-* A mayor tasa de migración urbana ➔ rural (τ), mayor infección en humanos y mosquitos.
-* La infección se propaga más rápidamente cuando η (migración rural ➔ urbana) es menor.
-* Se evidencian puntos críticos de estabilidad e inestabilidad de poblaciones infectadas.
+The model extends the classical **Ross-Macdonald** vector-host framework across two coupled patches:
 
-<p align="center">
-  <img src="./images/resultados_simulacion.png" width="600" alt="Gráfica de simulación">
-</p>
+- **Rural / Mining Patch (`Bajamar`):** High vector density and exposure (`N_h = 54,908`, `N_m = 200,000`)
+- **Urban Patch:** Lower exposure (`N_hu = 89,586`, `N_mu = 100,000`)
 
----
+### State Compartments (9 Coupled ODEs)
 
-## 🧰 Dataset y Parámetros
+- **Human compartments (per patch):** Susceptible (`S`, `Su`), Exposed (`E`, `Eu`), Infected (`I`, `Iu`)
+- **Mosquito compartments (per patch):** Susceptible (`Sm`, `Smu`), Infected (`Im`, `Imu`)
+- **Bidirectional Migration:** Urban → Mining (`τ`, scaled by migrating fraction `P`) and Mining → Urban (`η`)
 
-No se utilizó un dataset clásico, sino valores asumidos o extraídos de literatura para los parámetros del modelo:
-
-| Símbolo | Descripción                                          | Valor   | Unidad | Fuente  |
-| ------- | ---------------------------------------------------- | ------- | ------ | ------- |
-| β       | Tasa de recuperación humana                          | 0.00017 | d⁻¹    | OMS     |
-| σ       | Tasa de infección expuestos ➔ infectados             | 0.05    | d⁻¹    | \[4]    |
-| c₁      | Tasa de picadura urbana                              | 0.46    | d⁻¹    | \[10]   |
-| α₁      | Probabilidad de infección mosquito ➔ humano (urbano) | 0.022   | -      | \[11]   |
-| b₂      | Probabilidad de infección humano ➔ mosquito (mina)   | 0.883   | -      | \[11]   |
-| τ       | Migración ciudad ➔ mina                              | 0.15    | d⁻¹    | asumida |
-| η       | Migración mina ➔ ciudad                              | 0.95    | d⁻¹    | asumida |
-| ...     | ...                                                  | ...     | ...    | ...     |
-
-Ver todos los parámetros y referencias en el documento `Malaria_Bajamar.pdf`
+The full mathematical derivation and stability analysis are documented in `report/Malaria_Bajamar (4).pdf` and implemented numerically in `code/Modelo_malaria.ipynb` using `scipy.integrate.odeint`.
 
 ---
 
-## 📁 Estructura del Repositorio
+## Key Qualitative Insights
 
-```
-├── Modelo_malaria.ipynb     # Notebook con simulación y visualización
-├── Malaria_Bajamar.pdf      # Documento con modelo matemático y análisis
-├── images/
-│   └── resultados_simulacion.png
-└── README.md                # Este archivo
+- Increasing the urban-to-mining migration rate (`τ`) amplifies infection prevalence across both human and mosquito populations.
+- Lowering the return migration rate (`η`) accelerates local infection growth within the high-exposure mining patch.
+- Sensitivity runs highlight threshold transitions between endemic persistence and stabilization across coupled populations.
+
+---
+
+## Model Parameters
+
+Parameters in `code/Modelo_malaria.ipynb` and the technical report (`report/Malaria_Bajamar (4).pdf`) are drawn from WHO/epidemiological literature and scenario assumptions:
+
+| Symbol | Description | Notebook Value | Report Baseline | Source |
+| --- | --- | --- | --- | --- |
+| `β` | Human recovery rate | `0.42 d⁻¹` | `0.00017 d⁻¹` | WHO / Literature |
+| `σ` | Exposed → Infected human progression rate | `0.558 d⁻¹` | `0.05 d⁻¹` | Literature |
+| `c₁` | Rural/mining mosquito biting rate | `0.25 d⁻¹` | `0.46 d⁻¹` | Literature |
+| `α₁` | Mosquito → human transmission probability (rural) | `0.3` | `0.022` | Literature |
+| `b₁` / `b₂` | Human → mosquito transmission probability | `0.883` / `0.3` | `0.883` | Literature |
+| `τ` | Migration rate: urban → mining | `0.7 d⁻¹` (`P = 0.15`) | `0.15 d⁻¹` | Scenario assumption |
+| `η` | Migration rate: mining → urban | `0.15 d⁻¹` | `0.95 d⁻¹` | Scenario assumption |
+
+See `report/Malaria_Bajamar (4).pdf` for full equations, literature citations, and parameter sensitivity plots.
+
+---
+
+## Repository Structure
+
+```text
+malaria-epidemiological-model/
+├── code/
+│   └── Modelo_malaria.ipynb         # Python ODE simulation & Matplotlib plots
+├── report/
+│   └── Malaria_Bajamar (4).pdf      # Mathematical formulation, parameters & analysis
+└── README.md
 ```
 
 ---
 
-## 🎓 Autores
+## Quickstart (Python)
 
-* Gabriel Murillo Barragán - [gs.murillo@uniandes.edu.co](mailto:gs.murillo@uniandes.edu.co)
-* Hector J. Malpica Salcedo - [hj.malpica@uniandes.edu.co](mailto:hj.malpica@uniandes.edu.co)
-* José F. Gómez Bonilla - [jf.gomezb1@uniandes.edu.co](mailto:jf.gomezb1@uniandes.edu.co)
+```bash
+git clone https://github.com/GabrielSMurillo/malaria-epidemiological-model.git
+cd malaria-epidemiological-model
 
----
+python3 -m venv .venv
+source .venv/bin/activate
+pip install numpy scipy matplotlib jupyter
 
-## 💡 Trabajo Futuro
-
-* Incorporar estacionalidad climática con funciones trigonométricas
-* Considerar poblaciones heterogéneas (niños, adultos mayores)
-* Incluir mortalidad y natalidad humana
-* Evaluar estrategias de vacunación o tratamiento antimalárico
+jupyter notebook code/Modelo_malaria.ipynb
+```
 
 ---
 
-## ⚖️ Licencia
+## Authors
 
-Este proyecto es de uso académico bajo licencia MIT.
+- **Gabriel Santiago Murillo Barragán**
+- **Hector J. Malpica Salcedo**
+- **José F. Gómez Bonilla**
 
 ---
 
-## 🌐 Referencias
+## Contact
 
-Ver sección final del PDF `Malaria_Bajamar.pdf` para citas completas.
-
-> "La modelación matemática puede ser la clave para anticipar y controlar epidemias en zonas olvidadas."
+**Gabriel Santiago Murillo Barragán** · AI & Data Engineer  
+- Portfolio: [portfolio-gabriel-murillo.vercel.app](https://portfolio-gabriel-murillo.vercel.app)
+- LinkedIn: [linkedin.com/in/gabriel-santiago-murillo01](https://www.linkedin.com/in/gabriel-santiago-murillo01/)
+- GitHub: [github.com/GabrielSMurillo](https://github.com/GabrielSMurillo)
+- Email: [santiagomurillob@gmail.com](mailto:santiagomurillob@gmail.com)
